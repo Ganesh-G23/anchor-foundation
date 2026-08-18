@@ -1,0 +1,31 @@
+                    // Search in causes (when table exists)
+                    if ((!$donation_type_id || $donation_type_id == 1) && Schema::hasTable('cause_applications')) {
+                        $q->orWhereHas('causeApplication', function ($subQuery) use ($search) {
+                            $subQuery->where('name', 'like', '%' . $search . '%')
+                                ->orWhere('description', 'like', '%' . $search . '%');
+                        });
+                    }
+
+                    // Search in initiatives (when donation_type_id is 2 or not specified)
+                    if ((!$donation_type_id || $donation_type_id == 2) && Schema::hasTable('our_initiatives')) {
+                        $q->orWhereHas('initiative', function ($subQuery) use ($search) {
+                            $subQuery
+                                ->where('title', 'like', '%' . $search . '%')
+                                ->orWhere('short_description', 'like', '%' . $search . '%')
+                                ->orWhere('long_description', 'like', '%' . $search . '%');
+                        });
+                    }
+
+                    // Search in events (when donation_type_id is 4 or not specified)
+                    if ((!$donation_type_id || $donation_type_id == 4) && Schema::hasTable('events')) {
+                        $q->orWhereHas('event', function ($subQuery) use ($search) {
+                            $subQuery->where('title', 'like', '%' . $search . '%')->orWhere('description', 'like', '%' . $search . '%');
+                        });
+                    }
+
+                    // Search in donation campaigns (when donation_type_id is 5 or not specified)
+                    if ((!$donation_type_id || $donation_type_id == 5) && Schema::hasTable('additional_donations')) {
+                        $q->orWhereHas('donationCampaign', function ($subQuery) use ($search) {
+                            $subQuery->where('title', 'like', '%' . $search . '%')->orWhere('description', 'like', '%' . $search . '%');
+                        });
+                    }

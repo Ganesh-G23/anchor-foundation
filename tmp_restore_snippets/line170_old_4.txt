@@ -1,0 +1,35 @@
+            $donations = $query->offset($offset)->limit($perPage)->get();
+
+            // Clean up relationships based on donation_type_id
+            $donations->each(function ($donation) {
+                if ($donation->donation_type_id == 1) {
+                    $donation->unsetRelation('initiative');
+                    $donation->unsetRelation('event');
+                    $donation->unsetRelation('donationCampaign');
+                }  elseif ($donation->donation_type_id == 5) {
+                    $donation->unsetRelation('initiative');
+                    $donation->unsetRelation('event');
+                }
+            });
+
+            $stack = [
+                'total_amount' => $totalAmount,
+                'donation_count' => $donationCount,
+            ];
+            $data = [
+                'page' => $page,
+                'per_page' => $perPage,
+                'stack' => $stack,
+                'total' => $numRows,
+                'total_pages' => $totalPages,
+                'list' => $donations,
+                'donation_id' => $donation_id,
+                'donation_type_id' => $donation_type_id,
+                'order_type' => $order_type,
+                'search' => $search,
+                'status' => $status,
+                'stack' => [
+                    'total_amount' => $totalAmount,
+                    'donation_count' => $donationCount,
+                ],
+            ];

@@ -1,0 +1,28 @@
+        });
+    }
+
+    /**
+     * Check if cause application should be closed
+     * If amount equals raised_amount, set is_closed to 1
+     *
+     * @param CauseApplication $causeApplication
+     * @return void
+     */
+    private function checkIsClosed(CauseApplication $causeApplication)
+    {
+        // Refresh the model to get the latest raised_amount value
+        $causeApplication->refresh();
+
+        // Check if amount equals raised_amount
+        if ($causeApplication->total_amount == $causeApplication->raised_amount) {
+            $causeApplication->is_closed = 1;
+            $causeApplication->save();
+
+            Log::info('Cause application closed', [
+                'cause_application_id' => $causeApplication->id,
+                'amount' => $causeApplication->total_amount,
+                'raised_amount' => $causeApplication->raised_amount,
+            ]);
+        }
+    }
+}

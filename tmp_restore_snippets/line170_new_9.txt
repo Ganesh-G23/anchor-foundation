@@ -1,0 +1,4 @@
+                $donation->save();
+
+                // Update raised_amount (initiatives only)
+                if ($donationType == 2) {

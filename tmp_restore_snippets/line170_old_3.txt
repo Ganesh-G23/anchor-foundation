@@ -1,0 +1,19 @@
+            $perPage = max(50, (int) $request->input('per_page', 12));
+            $offset = ($page - 1) * $perPage;
+
+            // Conditionally load relationships based on donation_type_id
+            $relationships = ['causeApplication', 'donor', 'order', 'initiative', 'event', 'donationCampaign'];
+            
+            if (!$donation_type_id || $donation_type_id == 5) {
+                $relationships[] = 'donationCampaign';
+            }
+
+            if ($donation_type_id == 1) {
+                $relationships[] = 'causeApplication';
+            }
+
+            $query = Donation::with($relationships)
+                ->select(['id', 'donation_number', 'order_type', 'donation_type_id', 'donation_id', 'order_id', 'donor_id', 'donor_name', 'donor_email', 'donor_contact', 'donation_amount', 'total_amount', 'is_anonymous', 'created_at'])
+                    // ->where('donation_type_id', $donation_type_id)
+                    // ->where('donation_id', $donation_id)
+                ->orderBy('created_at', 'desc');

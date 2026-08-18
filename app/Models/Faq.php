@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Faq extends Model {
+    use HasFactory;
+
+    protected $fillable = ['title', 'faqs'];
+
+    // Ensure FAQs are always handled as an array
+    protected $casts = [
+        'faqs' => 'array',
+    ];
+}

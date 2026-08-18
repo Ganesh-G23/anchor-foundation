@@ -1,0 +1,3 @@
+            $donationType = $request->input('donation_type_id');
+            if ($donationType == 2) {
+                $rules['donation_id'] .= '|exists:our_initiatives,id';

@@ -1,0 +1,12 @@
+            $donationId = $request->input('donation_id');
+            $initiative = null;
+            $event = null;
+            $additionalDonation = null;
+            $zakat = null;
+
+            if ($donationType == 2) {
+                $initiative = OurInitiative::find($donationId);
+                if (!$initiative) {
+                    throw new ApiStatusZeroException('Initiative not found');
+                }
+            } elseif ($donationType == 4) {

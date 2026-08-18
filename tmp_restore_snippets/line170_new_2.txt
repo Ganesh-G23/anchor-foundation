@@ -1,0 +1,2 @@
+use App\Mail\CauseDonationMail;
+use App\Mail\InitiativeDonationMail;

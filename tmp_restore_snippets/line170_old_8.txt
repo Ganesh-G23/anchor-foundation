@@ -1,0 +1,30 @@
+            $donationAmount = $request->input('donation_amount');
+           
+
+            // Validate donation amount doesn't exceed cause required amount (for causes only)
+            // if (($donationType == 1 && $cause && $donationAmount > $cause->total_amount) || ($donationType == 1 && $cause && $donationAmount > $cause->total_amount - $cause->raised_amount)) {
+            //     throw new ApiStatusZeroException('Donation amount cannot exceed the required amount for this cause. Remaining amount: ' . ($cause->total_amount - $cause->raised_amount));
+            // }
+
+            // if($donationType == 1 && $donationAmount > $cause->amount) {
+            //     throw new ApiStatusZeroException('Donation amount cannot exceed the required amount for this cause');
+            // }
+
+            if ($donationType == 1 && $cause) {
+
+                $remainingAmount = $cause->amount - $cause->raised_amount;
+            
+                if ($donationAmount > $remainingAmount) {
+                    throw new ApiStatusZeroException(
+                        'Donation amount cannot exceed the remaining amount. Remaining amount: ' . $remainingAmount
+                    );
+                }
+            }
+
+            $paymentGatewayId = $request->input('payment_gateway_id');
+            if ($paymentGatewayId === null) {
+                if ($donationType == 1 && $cause) {
+                    $paymentGatewayId = $cause->default_payment_gateway_id ?? 0;
+                } elseif ($donationType == 2 && $initiative) {
+                    $paymentGatewayId = $initiative->default_payment_gateway_id ?? 0;
+                } elseif ($donationType == 4 && $event) {

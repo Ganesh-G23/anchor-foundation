@@ -1,0 +1,7 @@
+            $donationAmount = $request->input('donation_amount');
+
+            $paymentGatewayId = $request->input('payment_gateway_id');
+            if ($paymentGatewayId === null) {
+                if ($donationType == 2 && $initiative) {
+                    $paymentGatewayId = $initiative->default_payment_gateway_id ?? 0;
+                } elseif ($donationType == 4 && $event) {

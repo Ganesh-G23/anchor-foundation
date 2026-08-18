@@ -1,0 +1,68 @@
+                $donation->save();
+
+                // 5. Update raised_amount (causes only)
+                if ($donationType == 1) {
+                    $cause = CauseApplication::find($donationId);
+                    if ($cause) {
+                        $cause->increment('raised_amount', $donationAmount);
+                        // Only increment remaining_amount if settled_amount + remaining_amount < amount
+                        // if ($cause->settled_amount + $cause->remaining_amount < $cause->amount) {
+                        //     $cause->increment('remaining_amount', $donationAmount);
+                        // }
+                        // $cause->increment('payment_gateway_charges', $paymentGatewayCharges);
+                        Log::info('Cause application raised amount updated', [
+                            'cause_application_id' => $cause->id,
+                            'donation_amount' => $donationAmount,
+                            'new_raised_amount' => $cause->raised_amount,
+                            'new_remaining_amount' => $cause->remaining_amount,
+                            'settled_amount' => $cause->settled_amount,
+                            'payment_gateway_charges' => $cause->payment_gateway_charges,
+                        ]);
+
+                        // Check if cause should be closed
+                        // $this->checkIsClosed($cause);
+
+                        if($cause->raised_amount == $cause->amount) {
+                            $cause->is_closed = 1;
+                            $cause->is_completed = 1;
+                            $cause->save();
+                        }
+                        Log::info('Cause application closed', [
+                            'cause_application_id' => $cause->id,
+                            'amount' => $cause->amount,
+                            'raised_amount' => $cause->raised_amount,
+                        ]);
+
+                        // Generate PDF receipt
+                        $receiptService = new DonationReceiptService();
+                        $pdfResult = $receiptService->generateReceipt($donation);
+
+                        // Send donation email to donor with PDF attachment
+                        if ($donation->donor_email) {
+                            $donorMail = new CauseDonationMail($donation, $donation->donor_email, $donation->donor_name, false);
+
+                            if ($pdfResult['success']) {
+                                $donorMail->attach(
+                                    $pdfResult[
+                                        'full_path'
+                                    ],
+                                    [
+                                        'as' => 'donation-receipt.pdf',
+                                        'mime' => 'application/pdf',
+                                    ],
+                                );
+                            }
+
+                            Mail::send($donorMail);
+                        }
+
+                        // Send donation email to admins
+                        $admins = User::where('status', 1)->get();
+                        foreach ($admins as $admin) {
+                            // Mail::send(new CauseDonationMail($donation, $admin->email, $admin->name, true));
+                        }
+                    }
+                }
+
+                // 6. Update raised_amount and remaining_amount (initiatives only)
+                if ($donationType == 2) {

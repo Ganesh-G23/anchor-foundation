@@ -1,0 +1,23 @@
+                    // Search in initiatives (when donation_type_id is 2 or not specified)
+                    if (!$donation_type_id || $donation_type_id == 2) {
+                        $q->orWhereHas('initiative', function ($subQuery) use ($search) {
+                            $subQuery
+                                ->where('title', 'like', '%' . $search . '%')
+                                ->orWhere('short_description', 'like', '%' . $search . '%')
+                                ->orWhere('long_description', 'like', '%' . $search . '%');
+                        });
+                    }
+
+                    // Search in events (when donation_type_id is 4 or not specified)
+                    if (!$donation_type_id || $donation_type_id == 4) {
+                        $q->orWhereHas('event', function ($subQuery) use ($search) {
+                            $subQuery->where('title', 'like', '%' . $search . '%')->orWhere('description', 'like', '%' . $search . '%');
+                        });
+                    }
+
+                    // Search in donation campaigns (when donation_type_id is 5 or not specified)
+                    if (!$donation_type_id || $donation_type_id == 5) {
+                        $q->orWhereHas('donationCampaign', function ($subQuery) use ($search) {
+                            $subQuery->where('title', 'like', '%' . $search . '%')->orWhere('description', 'like', '%' . $search . '%');
+                        });
+                    }

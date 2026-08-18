@@ -1,0 +1,6 @@
+            $perPage = max(50, (int) $request->input('per_page', 12));
+            $offset = ($page - 1) * $perPage;
+
+            $query = Donation::query()
+                ->select(['id', 'donation_number', 'order_type', 'donation_type_id', 'donation_id', 'order_id', 'donor_id', 'donor_name', 'donor_email', 'donor_contact', 'donation_amount', 'total_amount', 'is_anonymous', 'created_at'])
+                ->orderBy('created_at', 'desc');
