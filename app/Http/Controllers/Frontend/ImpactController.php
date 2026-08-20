@@ -14,6 +14,7 @@ use App\Models\CauseSettlement;
 use App\Models\Volunteer;
 use App\Models\DonationType;
 use App\Models\PaymentGateways;
+use Illuminate\Support\Facades\Schema;
 
 class ImpactController extends Controller
 {
@@ -181,12 +182,25 @@ class ImpactController extends Controller
                 }
             }
 
-            $utilizations = DonationUtilization::with('paymentType')->where('donation_id', $impact->donation_id)->get();
-            $marketingExpenses = MarketingExpense::with('paymentType')->where('donation_id', $impact->donation_id)->get();
-            $totalMarketingExpenses = $marketingExpenses->sum('amount');
-            $settlements = CauseSettlement::with('paymentType')->where('cause_id', $impact->donation_id)->get();
-            $totalSettlementAmount = $settlements->sum('amount');
-            $totalUtilizationAmount = $utilizations->sum('amount');
+            $utilizations = collect();
+            $marketingExpenses = collect();
+            $settlements = collect();
+            $totalMarketingExpenses = 0;
+            $totalSettlementAmount = 0;
+            $totalUtilizationAmount = 0;
+
+            if ($impact->donation_id) {
+                $utilizations = DonationUtilization::with('paymentType')->where('donation_id', $impact->donation_id)->get();
+                $marketingExpenses = MarketingExpense::with('paymentType')->where('donation_id', $impact->donation_id)->get();
+                $totalMarketingExpenses = $marketingExpenses->sum('amount');
+                $totalUtilizationAmount = $utilizations->sum('amount');
+
+                if (Schema::hasTable('cause_settlements')) {
+                    $settlements = CauseSettlement::with('paymentType')->where('cause_id', $impact->donation_id)->get();
+                    $totalSettlementAmount = $settlements->sum('amount');
+                }
+            }
+
             $this->response['data'] = [
                 'impact' => $impact,
                 'settlements' => $settlements,
@@ -252,6 +266,21 @@ class ImpactController extends Controller
                 throw new ApiStatusZeroException('Impact not found');
             }
             $this->response['data'] = $impact;
+            return response()->json($this->response);
+        });
+    }
+
+    public function publicDetail(Request $request, $id)
+    {
+        return handleApiRequest(function () use ($id) {
+            $impact = Impact::where('is_published', 1)->find($id);
+            if (!$impact) {
+                throw new ApiStatusZeroException('Impact not found');
+            }
+
+            $this->response['data'] = [
+                'impact' => $impact,
+            ];
             return response()->json($this->response);
         });
     }

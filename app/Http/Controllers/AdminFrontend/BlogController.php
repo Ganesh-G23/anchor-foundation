@@ -58,7 +58,7 @@ class BlogController extends AdminFrontendController
         return view('admin.blog.form', array_merge($this->pageData('Blogs', 'blogs', 'list'), [
             'details' => (object) $details,
             'formAction' => url('admin/blog/save'),
-            'categories' => $this->fetchBlogCategories(),
+            'categories' => $this->fetchBlogCategories($data['categories'] ?? []),
             'tags' => $this->fetchBlogTags(),
         ]));
     }
@@ -118,15 +118,24 @@ class BlogController extends AdminFrontendController
         ];
     }
 
-    protected function fetchBlogCategories(): array
+    protected function fetchBlogCategories(array $existingCategories = []): array
     {
         $apiResponse = $this->api->get('/common/blog-categorylist');
         $list = $this->apiData($apiResponse, 'data.list', []);
 
-        return collect(is_array($list) ? $list : [])
+        $categories = collect(is_array($list) ? $list : [])
             ->map(fn ($item) => is_array($item) ? $item : (array) $item)
-            ->values()
-            ->all();
+            ->keyBy(fn ($item) => (int) ($item['id'] ?? 0));
+
+        foreach ($existingCategories as $category) {
+            $category = is_array($category) ? $category : (array) $category;
+            $id = (int) ($category['id'] ?? 0);
+            if ($id > 0 && !$categories->has($id)) {
+                $categories->put($id, $category);
+            }
+        }
+
+        return $categories->values()->all();
     }
 
     protected function fetchBlogTags(): array

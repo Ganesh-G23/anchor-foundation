@@ -95,6 +95,7 @@ class AboutUsController extends Controller
             $founder->linkedin_url = $linkedin_url;
             $founder->facebook_url = $facebook_url;
             $founder->twitter_url = $twitter_url;
+            $founder->status = 1;
            
             if($image) {
                 $moveRes = resizeAndMoveImage($image, 'uploads/founders', 'founder');
@@ -132,6 +133,7 @@ class AboutUsController extends Controller
                 'name' => 'required',
                 'designation' => 'required',
                 'short_desc' => 'required',
+                'image' => 'required|string',
                 'email' => 'nullable',
                 'phone' => 'nullable',
                 'instagram_url' => 'nullable',

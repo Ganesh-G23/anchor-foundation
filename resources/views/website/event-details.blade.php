@@ -3,8 +3,7 @@
 @section('content')
 @php
     $dayMonth = website_format_day_month($event['from_date'] ?? null);
-    $rawTime = $event['from_time'] ?? $event['start_time'] ?? $event['event_time'] ?? $event['time'] ?? null;
-    $timeLabel = $rawTime ? website_format_time($rawTime) : '';
+    $timeLabel = website_format_time_from_date($event['from_date'] ?? null);
     $categories = is_array($event['categories'] ?? null) ? $event['categories'] : [];
     $phone = $event['contact_mobile'] ?? $event['mobile'] ?? $event['phone'] ?? ($contactDetails['mobile'] ?? '+91 12345 67890');
     $email = $event['contact_email'] ?? $event['email'] ?? ($contactDetails['email'] ?? 'anchorfoundation@gmail.com');

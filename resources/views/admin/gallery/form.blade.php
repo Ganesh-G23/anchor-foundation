@@ -92,7 +92,7 @@
                                     </div>
                                 @endforeach
                             </div>
-                            <span class="ajax-error"></span>
+                            <span class="ajax-error" data-field="images"></span>
                         </div>
 
                         <div class="mb-4 ajax-field">
@@ -175,6 +175,7 @@
                     </div>
                 </div>`;
             $('#gallery-images-preview').append(html);
+            $('[data-field="images"].ajax-error').html('');
             syncPrimaryFields();
         }
 
@@ -205,7 +206,7 @@
             syncPrimaryFields();
 
             if ($('.gallery-item').length === 0) {
-                $('.ajax-msg').html('<div class="alert alert-danger" role="alert"><span>Please upload at least one image.</span></div>');
+                $('[data-field="images"].ajax-error').html('Please upload at least one image.');
                 return;
             }
 

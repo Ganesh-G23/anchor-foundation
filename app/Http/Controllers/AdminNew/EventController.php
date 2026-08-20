@@ -78,7 +78,7 @@ class EventController extends Controller
                 'from_date' => 'nullable|date',
                 'to_date' => 'nullable|date|after_or_equal:from_date',
                 'images' => 'nullable|array',
-                'thumbnail_image' => $request->id ? 'nullable' : 'required',
+                'thumbnail_image' => 'required|string',
                 'category_ids' => 'required|array',
                 'category_ids.*' => 'required|exists:event_categories,id',
                 'tag_ids' => 'nullable|array',

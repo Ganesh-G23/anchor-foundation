@@ -16,7 +16,7 @@ class BannerController extends Controller
     function bannerList(Request $request)
     {
         return handleApiRequest(function () use ($request) {
-            $listQuery = Banner::with(['bannerType'])->orderBy('id', 'desc');
+            $listQuery = Banner::with(['bannerType'])->orderBy('sequence', 'asc')->orderBy('id', 'asc');
             $list = $listQuery->get();
             $data['list'] = $list;
             $this->response['data'] = $data;
@@ -30,7 +30,7 @@ class BannerController extends Controller
 
             $request->validate([
                 'banner_type_id' => 'required|exists:banner_types,id',
-                'file'        => 'nullable',
+                'file'        => 'required|string',
                 'youtube_url' => 'nullable',
                 'status'      => 'required'
             ]);
@@ -106,6 +106,11 @@ class BannerController extends Controller
             $banner->alt_text    = $altText;
             $banner->url         = $url ?? '';
             $banner->status      = $status;
+
+            if (!$id) {
+                $banner->sequence = (Banner::max('sequence') ?? 0) + 1;
+            }
+
             $banner->save();
 
             $this->response['msg'] = $id ? 'Banner Updated!' : 'Banner Added!';
@@ -141,23 +146,23 @@ class BannerController extends Controller
 
     public function organizeBanner(Request $request)
     {
-        $sequenceData = $request->input('order');
+        return handleApiRequest(function () use ($request) {
+            $sequenceData = $request->input('order');
 
-        if (!is_array($sequenceData)) {
-            return response()->json(['error' => 'Invalid order data'], 422);
-        }
+            if (!is_array($sequenceData)) {
+                throw new ApiStatusZeroException('Invalid order data');
+            }
 
-        foreach ($sequenceData as $index => $bannerId) {
+            foreach ($sequenceData as $index => $bannerId) {
+                DB::table('banners')
+                    ->where('id', $bannerId)
+                    ->update([
+                        'sequence' => $index + 1,
+                    ]);
+            }
 
-            DB::table('banners')
-                ->where('id', $bannerId)
-                ->update([
-                    'sequence' => $index + 1
-                ]);
-        }
-
-        return response()->json([
-            'message' => 'Banner reordered successfully'
-        ]);
+            $this->response['msg'] = 'Banner reordered successfully';
+            return response()->json($this->response);
+        });
     }
 }

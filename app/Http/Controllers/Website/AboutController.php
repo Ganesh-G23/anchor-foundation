@@ -18,8 +18,13 @@ class AboutController extends BaseWebsiteController
 
     public function founder()
     {
-        $data = $this->dataOrEmpty($this->api->get('founder'));
+        $response = $this->api->get('founder');
+        $data = $this->dataOrEmpty($response);
         $founder = is_array($data) && array_is_list($data) ? ($data[0] ?? []) : $data;
+
+        if (empty($response['success']) || empty($founder)) {
+            abort(404);
+        }
 
         return view('website.founder', [
             'pageTitle' => 'Founder Message',

@@ -8,7 +8,7 @@ class PartnerController extends AdminFrontendController
 {
     public function list(Request $request)
     {
-        $apiResponse = $this->api->get('/partner', $request->query());
+        $apiResponse = $this->api->get('/partner', array_merge($request->query(), ['per_page' => 1000]));
         if ($redirect = $this->ensureAuthorized($apiResponse)) {
             return $redirect;
         }
@@ -55,6 +55,15 @@ class PartnerController extends AdminFrontendController
             $this->api->delete('/partner/' . $id),
             url('admin/cms/partner/list'),
             'Deleted successfully.'
+        );
+    }
+
+    public function sequence(Request $request)
+    {
+        return $this->jsonFromApi(
+            $this->api->post('/partner/sequence', ['order' => $request->input('order', [])]),
+            null,
+            'Partner order updated successfully.'
         );
     }
 }

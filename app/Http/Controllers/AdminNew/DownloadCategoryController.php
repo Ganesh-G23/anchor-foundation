@@ -157,15 +157,9 @@ class DownloadCategoryController extends Controller
                 'title' => 'required|max:255',
                 'download_category_id' => 'required|exists:download_categories,id',
                 'status' => 'required|in:0,1',
+                'image' => 'required|string',
+                'file' => 'required|string',
             ];
-
-            if (!$id) {
-                $rules['image'] = 'required|string';
-                $rules['file'] = 'required|string';
-            } else {
-                $rules['image'] = 'nullable|string';
-                $rules['file'] = 'nullable|string';
-            }
 
             $request->validate($rules);
 

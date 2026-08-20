@@ -204,6 +204,27 @@ if (!function_exists('website_format_time')) {
     }
 }
 
+if (!function_exists('website_format_time_from_date')) {
+    function website_format_time_from_date($value): string
+    {
+        if (!$value) {
+            return '';
+        }
+
+        try {
+            $date = \Carbon\Carbon::parse($value);
+        } catch (\Throwable $e) {
+            return '';
+        }
+
+        if ((int) $date->format('His') === 0) {
+            return '';
+        }
+
+        return $date->format('h:i A');
+    }
+}
+
 if (!function_exists('website_normalize_images')) {
     function website_normalize_images($list): array
     {
@@ -258,6 +279,16 @@ if (!function_exists('website_youtube_id')) {
         }
 
         return null;
+    }
+}
+
+if (!function_exists('website_cause_target_amount')) {
+    function website_cause_target_amount(array $cause): float
+    {
+        $totalAmount = (float) ($cause['total_amount'] ?? 0);
+        $amount = (float) ($cause['amount'] ?? 0);
+
+        return $totalAmount > 0 ? $totalAmount : $amount;
     }
 }
 

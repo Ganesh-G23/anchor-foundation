@@ -49,51 +49,77 @@ class Impactcontroller extends Controller
             if (($donationId === null || $donationId === '') && $impact->exists) {
                 $donationId = $impact->donation_id;
             }
-            if ($request->primary_image) {
-                $moveRes = moveImage('uploads/temp', 'uploads/cause_applications', $request->primary_image);
-                if (!$moveRes['success']) {
-                    throw new ApiStatusZeroException($moveRes['error']);
-                }
-                $impact->primary_image = $request->primary_image;
-            }
-            if ($request->before_images && is_array($request->before_images)) {
-                $images = [];
-                foreach ($request->before_images as $image) {
-                    $moveRes = moveImage('uploads/temp', 'uploads/cause_applications', $image);
+            if ($request->has('primary_image')) {
+                $primary_image = $request->primary_image;
+                if ($primary_image) {
+                    $moveRes = moveImage('uploads/temp', 'uploads/cause_applications', $primary_image);
                     if (!$moveRes['success']) {
                         throw new ApiStatusZeroException($moveRes['error']);
                     }
-                    $images[] = $image;
+                    $impact->primary_image = $primary_image;
+                } else {
+                    $impact->primary_image = null;
                 }
-                $impact->before_images = $images;
             }
 
-            if ($request->after_images && is_array($request->after_images)) {
-                $images = [];
-                foreach ($request->after_images as $image) {
-                    $moveRes = moveImage('uploads/temp', 'uploads/cause_applications', $image);
+            if ($request->has('before_images')) {
+                $before_images = $request->before_images ?? [];
+                if (is_array($before_images) && count($before_images) > 0) {
+                    $images = [];
+                    foreach ($before_images as $image) {
+                        $moveRes = moveImage('uploads/temp', 'uploads/cause_applications', $image);
+                        if (!$moveRes['success']) {
+                            throw new ApiStatusZeroException($moveRes['error']);
+                        }
+                        $images[] = $image;
+                    }
+                    $impact->before_images = $images;
+                } else {
+                    $impact->before_images = [];
+                }
+            }
+
+            if ($request->has('after_images')) {
+                $after_images = $request->after_images ?? [];
+                if (is_array($after_images) && count($after_images) > 0) {
+                    $images = [];
+                    foreach ($after_images as $image) {
+                        $moveRes = moveImage('uploads/temp', 'uploads/cause_applications', $image);
+                        if (!$moveRes['success']) {
+                            throw new ApiStatusZeroException($moveRes['error']);
+                        }
+                        $images[] = $image;
+                    }
+                    $impact->after_images = $images;
+                } else {
+                    $impact->after_images = [];
+                }
+            }
+
+            if ($request->has('thankyou_video')) {
+                $thankyou_video = $request->thankyou_video;
+                if ($thankyou_video) {
+                    $moveRes = moveImage('uploads/temp', 'uploads/cause_applications/videos', $thankyou_video);
                     if (!$moveRes['success']) {
                         throw new ApiStatusZeroException($moveRes['error']);
                     }
-                    $images[] = $image;
+                    $impact->thankyou_video = $thankyou_video;
+                } else {
+                    $impact->thankyou_video = null;
                 }
-                $impact->after_images = $images;
             }
 
-            if ($request->thankyou_video) {
-                $moveRes = moveImage('uploads/temp', 'uploads/cause_applications/videos', $request->thankyou_video);
-                if (!$moveRes['success']) {
-                    throw new ApiStatusZeroException($moveRes['error']);
+            if ($request->has('feedback_video')) {
+                $feedback_video = $request->feedback_video;
+                if ($feedback_video) {
+                    $moveRes = moveImage('uploads/temp', 'uploads/cause_applications/videos', $feedback_video);
+                    if (!$moveRes['success']) {
+                        throw new ApiStatusZeroException($moveRes['error']);
+                    }
+                    $impact->feedback_video = $feedback_video;
+                } else {
+                    $impact->feedback_video = null;
                 }
-                $impact->thankyou_video = $request->thankyou_video;
-            }
-
-            if ($request->feedback_video) {
-                $moveRes = moveImage('uploads/temp', 'uploads/cause_applications/videos', $request->feedback_video);
-                if (!$moveRes['success']) {
-                    throw new ApiStatusZeroException($moveRes['error']);
-                }
-                $impact->feedback_video = $request->feedback_video;
             }
 
             $impact->fill([

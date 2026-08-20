@@ -5,11 +5,13 @@ use App\Http\Controllers\Cron\ProgramCronController;
 use App\Http\Controllers\Test\TestController;
 use App\Http\Controllers\TestingController;
 use App\Http\Controllers\Website\AboutController;
+use App\Http\Controllers\Website\CauseController;
 use App\Http\Controllers\Website\ContactController;
 use App\Http\Controllers\Website\DonationController;
 use App\Http\Controllers\Website\EventController;
 use App\Http\Controllers\Website\GalleryController;
 use App\Http\Controllers\Website\HomeController;
+use App\Http\Controllers\Website\ImpactController;
 use App\Http\Controllers\Website\InitiativeController;
 use App\Http\Controllers\Website\PageController;
 use App\Http\Controllers\Website\PartnerController;
@@ -41,6 +43,10 @@ Route::get('/event-details/{slug}', [EventController::class, 'show'])->name('web
 Route::redirect('/event-details', '/events');
 
 Route::get('/gallery', [GalleryController::class, 'index'])->name('website.gallery');
+Route::get('/our-impact', [ImpactController::class, 'index'])->name('website.impact');
+Route::get('/impact-details/{id}', [ImpactController::class, 'show'])->name('website.impact-details')->whereNumber('id');
+Route::get('/causes', [CauseController::class, 'index'])->name('website.causes');
+Route::get('/cause-details/{slug}', [CauseController::class, 'show'])->name('website.cause-details');
 Route::get('/our-partner', [PartnerController::class, 'index'])->name('website.partners');
 Route::get('/downloads', [ResourceController::class, 'index'])->name('website.downloads');
 Route::get('/resources', [ResourceController::class, 'index'])->name('website.resources');

@@ -57,9 +57,12 @@
                                 <input type="file" class="form-control" id="image_file" accept="image/*">
                                 <input type="hidden" name="image" id="image" value="{{ old('image', $d->image ?? '') }}">
                                 <div id="image-preview" class="mt-2">
-                                    @if (!empty($featuredPreview))
-                                        <img src="{{ $featuredPreview }}" alt="Initiative image" style="max-height:120px;" class="rounded border">
-                                    @endif
+                                    @include('admin.partials.media-preview-item', [
+                                        'previewUrl' => $featuredPreview ?? '',
+                                        'hiddenTarget' => '#image',
+                                        'previewTarget' => '#image-preview',
+                                        'type' => 'image',
+                                    ])
                                 </div>
                                 <span class="ajax-error"></span>
                             </div>
@@ -156,6 +159,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 <script src="{{ asset('admin_theme/assets/vendor/libs/quill/quill.js') }}"></script>
 <script>
     (function() {
@@ -207,9 +211,7 @@
             if (!file) return;
             uploadFile(file, function(item) {
                 $('#image').val(item.fileName);
-                $('#image-preview').html(
-                    $('<img>').attr('src', tempBaseUrl + '/' + item.fileName).css({ maxHeight: '120px' }).addClass('rounded border')
-                );
+                renderMediaImagePreview('#image-preview', '#image', tempBaseUrl + '/' + item.fileName, 'Initiative image');
             });
         });
 
@@ -227,10 +229,6 @@
                 });
             });
             this.value = '';
-        });
-
-        $(document).on('click', '.remove-gallery-item', function() {
-            $(this).closest('.gallery-item').remove();
         });
 
         $(document).off('submit', '#ajax-form').on('submit', '#ajax-form', function(e) {

@@ -230,6 +230,7 @@ Route::prefix('admin')->middleware(['prevent-back'])->group(function () {
                 Route::get('add', [BannerController::class, 'add']);
                 Route::get('edit', [BannerController::class, 'edit']);
                 Route::post('save', [BannerController::class, 'save']);
+                Route::post('sequence', [BannerController::class, 'sequence']);
                 Route::post('delete/{id}', [BannerController::class, 'delete']);
             });
 
@@ -238,6 +239,7 @@ Route::prefix('admin')->middleware(['prevent-back'])->group(function () {
                 Route::get('add', [PartnerController::class, 'add']);
                 Route::get('edit/{id}', [PartnerController::class, 'edit']);
                 Route::post('save', [PartnerController::class, 'save']);
+                Route::post('sequence', [PartnerController::class, 'sequence']);
                 Route::post('delete/{id}', [PartnerController::class, 'delete']);
             });
 
@@ -246,6 +248,7 @@ Route::prefix('admin')->middleware(['prevent-back'])->group(function () {
                 Route::get('add', [TestimonialController::class, 'add']);
                 Route::get('edit/{id}', [TestimonialController::class, 'edit']);
                 Route::post('save', [TestimonialController::class, 'save']);
+                Route::post('sequence', [TestimonialController::class, 'sequence']);
                 Route::post('delete/{id}', [TestimonialController::class, 'delete']);
             });
 

@@ -30,7 +30,11 @@ class MasterController extends Controller
                 'name' => 'required|max:255',
                 'show_on_home' => 'nullable',
                 'icon' => 'required',
-                'description' => 'required|max:100',
+                'description' => ['required', function ($attribute, $value, $fail) {
+                    if (strlen(trim(strip_tags($value ?? ''))) > 100) {
+                        $fail('The description may not be greater than 100 characters.');
+                    }
+                }],
                 'seo_title' => 'nullable|max:255',
                 'seo_description' => 'nullable|max:500',
                 'seo_keywords' => 'nullable|max:255',

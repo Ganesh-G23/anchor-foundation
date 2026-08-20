@@ -216,7 +216,7 @@ class CommonController extends Controller
     function blogCategoryList(Request $request)
     {
         return handleApiRequest(function () use ($request) {
-            $listQuery = BlogCatgeory::orderBy('created_at', 'desc');
+            $listQuery = BlogCatgeory::where('status', 1)->orderBy('created_at', 'desc');
             $list = $listQuery->get();
             $data['list'] = $list;
             $this->response['data'] = $data;

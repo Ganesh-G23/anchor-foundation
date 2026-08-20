@@ -79,19 +79,23 @@ class OurInitiativeController extends Controller
                 $ourinitiative->image = $image;
             }
 
-            $images = $request->images;
-            if ($images && is_array($images)) {
-                $imageNames = [];
-                foreach ($images as $galleryImage) {
-                    $moveRes = resizeAndMoveImage($galleryImage, 'uploads/ourinitiatives', 'initiative');
-                    if (!$moveRes['success']) {
-                        throw ValidationException::withMessages([
-                            'images.*' => [$moveRes['error']],
-                        ]);
+            if ($request->has('images')) {
+                $images = $request->images ?? [];
+                if (is_array($images) && count($images) > 0) {
+                    $imageNames = [];
+                    foreach ($images as $galleryImage) {
+                        $moveRes = resizeAndMoveImage($galleryImage, 'uploads/ourinitiatives', 'initiative');
+                        if (!$moveRes['success']) {
+                            throw ValidationException::withMessages([
+                                'images.*' => [$moveRes['error']],
+                            ]);
+                        }
+                        $imageNames[] = $galleryImage;
                     }
-                    $imageNames[] = $galleryImage;
+                    $ourinitiative->images = $imageNames;
+                } else {
+                    $ourinitiative->images = [];
                 }
-                $ourinitiative->images = $imageNames;
             }
 
             $ourinitiative->fill([

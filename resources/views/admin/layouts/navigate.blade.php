@@ -80,6 +80,7 @@ $sub_active_tab = $sub_active_tab ?? '';
         <div>Gallery</div>
     </a>
 </li>
+{{-- Blogs tab hidden
 <li class="menu-item {{ $active_tab == 'blogs' ? 'active open' : '' }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon icon-base ti tabler-news"></i>
@@ -97,6 +98,7 @@ $sub_active_tab = $sub_active_tab ?? '';
         </li>
     </ul>
 </li>
+--}}
 <li class="menu-item {{ $active_tab == 'events' ? 'active open' : '' }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon icon-base ti tabler-calendar-event"></i>

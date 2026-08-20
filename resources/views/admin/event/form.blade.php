@@ -96,9 +96,12 @@
                                 <input type="hidden" name="thumbnail_image" id="thumbnail_image" value="{{ old('thumbnail_image', $d->thumbnail_image ?? '') }}">
                                 <small class="text-muted d-block mt-1">Image must be 1200 x 800 pixels and under 1 MB in size</small>
                                 <div id="thumbnail-preview" class="mt-2">
-                                    @if (!empty($thumbnailPreview))
-                                        <img src="{{ $thumbnailPreview }}" alt="Thumbnail" style="max-height:120px;" class="rounded border">
-                                    @endif
+                                    @include('admin.partials.media-preview-item', [
+                                        'previewUrl' => $thumbnailPreview ?? '',
+                                        'hiddenTarget' => '#thumbnail_image',
+                                        'previewTarget' => '#thumbnail-preview',
+                                        'type' => 'image',
+                                    ])
                                 </div>
                                 <span class="ajax-error"></span>
                             </div>
@@ -201,6 +204,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 @include('admin.partials.ajax-form-script')
 <script>
     (function() {
@@ -256,9 +260,7 @@
                     if (res.status == 1 && res.data && res.data.length) {
                         const fileName = res.data[0].fileName;
                         $('#thumbnail_image').val(fileName);
-                        $('#thumbnail-preview').html(
-                            $('<img>').attr('src', tempBaseUrl + '/' + fileName).css({ maxHeight: '120px' }).addClass('rounded border')
-                        );
+                        renderMediaImagePreview('#thumbnail-preview', '#thumbnail_image', tempBaseUrl + '/' + fileName, 'Thumbnail');
                     }
                 }
             });

@@ -17,7 +17,7 @@ class PartnerController extends Controller
             $status = $request->input('status');
             $perPage = $request->input('per_page', 12);
             $offset = ($page - 1) * $perPage;
-            $partner = Partner::orderBy('sequence', 'asc');
+            $partner = Partner::orderBy('sequence', 'asc')->orderBy('id', 'asc');
             if ($request->filled('status')) {
                 $partner->where('status', $status);
             }
@@ -68,6 +68,11 @@ class PartnerController extends Controller
             $partner->website_url = $request->website_url;
             $partner->alt_text = $request->alt_text;
             $partner->status = $request->status;
+
+            if (!$id) {
+                $partner->sequence = (Partner::max('sequence') ?? 0) + 1;
+            }
+
             $partner->save();
             $this->response['msg'] = 'Partner saved successfully';  
             return response()->json($this->response);
@@ -101,22 +106,23 @@ class PartnerController extends Controller
 
     public function organizePartner(Request $request)
     {
-        $sequenceData = $request->input('order');
+        return handleApiRequest(function () use ($request) {
+            $sequenceData = $request->input('order');
 
-        if (!is_array($sequenceData)) {
-            return response()->json(['error' => 'Invalid order data'], 422);
-        }
+            if (!is_array($sequenceData)) {
+                throw new ApiStatusZeroException('Invalid order data');
+            }
 
-        foreach ($sequenceData as $index => $partnerId) {
-            DB::table('partners')
-                ->where('id', $partnerId)
-                ->update([
-                    'sequence' => $index + 1,
-                ]);
-        }
+            foreach ($sequenceData as $index => $partnerId) {
+                DB::table('partners')
+                    ->where('id', $partnerId)
+                    ->update([
+                        'sequence' => $index + 1,
+                    ]);
+            }
 
-        return response()->json([
-            'message' => 'Partner reordered successfully',
-        ]);
+            $this->response['msg'] = 'Partner reordered successfully';
+            return response()->json($this->response);
+        });
     }
 }

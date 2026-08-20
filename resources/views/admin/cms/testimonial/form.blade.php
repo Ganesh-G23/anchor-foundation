@@ -47,9 +47,13 @@
                                 <input type="file" class="form-control" id="image_file" accept="image/*">
                                 <input type="hidden" name="image" id="image" value="{{ old('image', $d->image ?? '') }}">
                                 <div id="image-preview" class="mt-2">
-                                    @if (!empty($imagePreview))
-                                        <img src="{{ $imagePreview }}" alt="Testimonial" style="max-height:80px;" class="rounded border">
-                                    @endif
+                                    @include('admin.partials.media-preview-item', [
+                                        'previewUrl' => $imagePreview ?? '',
+                                        'hiddenTarget' => '#image',
+                                        'previewTarget' => '#image-preview',
+                                        'type' => 'image',
+                                        'imgStyle' => 'max-height:80px;',
+                                    ])
                                 </div>
                                 <span class="ajax-error"></span>
                             </div>
@@ -88,6 +92,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 <script src="{{ asset('admin_theme/assets/vendor/libs/quill/quill.js') }}"></script>
 @include('admin.partials.ajax-form-script')
 <script>
@@ -123,7 +128,7 @@
                     if (res.status == 1 && res.data && res.data.length) {
                         const fileName = res.data[0].fileName;
                         $('#image').val(fileName);
-                        $('#image-preview').html($('<img>').attr('src', tempBaseUrl + '/' + fileName).css({ maxHeight: '80px' }).addClass('rounded border'));
+                        renderMediaImagePreview('#image-preview', '#image', tempBaseUrl + '/' + fileName, 'Testimonial', 'max-height:80px;');
                     }
                 }
             });

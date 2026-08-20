@@ -17,7 +17,7 @@ class TestimonialController extends Controller
             $status = $request->input('status');
             $perPage = $request->input('per_page', 12);
             $offset = ($page - 1) * $perPage;
-            $testimonial = Testimonial::orderBy('sequence', 'asc');
+            $testimonial = Testimonial::orderBy('sequence', 'asc')->orderBy('id', 'asc');
             if ($request->filled('status')) {
                 $testimonial->where('status', $status);
             }
@@ -45,7 +45,7 @@ class TestimonialController extends Controller
                 'name' => 'required',
                 'city' => 'required',
                 'description' => 'required',
-                'image' => 'required',
+                'image' => 'nullable|string',
                 'rating' => 'required',
                 'status' => 'required',
             ]);
@@ -60,13 +60,17 @@ class TestimonialController extends Controller
                 $testimonial = new Testimonial();
             }
 
-            $image = $request->image;
-            if ($image) {
-                $moveRes = moveImage('uploads/temp', 'uploads/testimonials', $image);
-                if (!$moveRes['success']) {
-                    throw new ApiStatusZeroException($moveRes['error']);
+            if ($request->has('image')) {
+                $image = $request->image;
+                if ($image) {
+                    $moveRes = moveImage('uploads/temp', 'uploads/testimonials', $image);
+                    if (!$moveRes['success']) {
+                        throw new ApiStatusZeroException($moveRes['error']);
+                    }
+                    $testimonial->image = $image;
+                } else {
+                    $testimonial->image = null;
                 }
-                $testimonial->image = $image;
             }
 
             $testimonial->name = $request->name;
@@ -74,6 +78,11 @@ class TestimonialController extends Controller
             $testimonial->description = $request->description;
             $testimonial->rating = $request->rating;
             $testimonial->status = $request->status;
+
+            if (!$id) {
+                $testimonial->sequence = (Testimonial::max('sequence') ?? 0) + 1;
+            }
+
             $testimonial->save();
 
             $this->response['msg'] = 'Testimonial saved successfully';
@@ -108,22 +117,23 @@ class TestimonialController extends Controller
 
     public function organizeTestimonial(Request $request)
     {
-        $sequenceData = $request->input('order');
+        return handleApiRequest(function () use ($request) {
+            $sequenceData = $request->input('order');
 
-        if (!is_array($sequenceData)) {
-            return response()->json(['error' => 'Invalid order data'], 422);
-        }
+            if (!is_array($sequenceData)) {
+                throw new ApiStatusZeroException('Invalid order data');
+            }
 
-        foreach ($sequenceData as $index => $testimonialId) {
-            DB::table('testimonials')
-                ->where('id', $testimonialId)
-                ->update([
-                    'sequence' => $index + 1,
-                ]);
-        }
+            foreach ($sequenceData as $index => $testimonialId) {
+                DB::table('testimonials')
+                    ->where('id', $testimonialId)
+                    ->update([
+                        'sequence' => $index + 1,
+                    ]);
+            }
 
-        return response()->json([
-            'message' => 'Testimonial reordered successfully',
-        ]);
+            $this->response['msg'] = 'Testimonial reordered successfully';
+            return response()->json($this->response);
+        });
     }
 }

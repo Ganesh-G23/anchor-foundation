@@ -27,15 +27,18 @@ class CauseController extends Controller
             $perPage = $request->input('per_page', 12);
             $offset = ($page - 1) * $perPage;
             $categorySlug = $request->input('category_slug', '');
+            $categoryId = (int) $request->input('category_id', 0);
             $nearestFirst = $request->input('nearest_first', 0);
             $latitude = $request->input('latitude', 0);
             $longitude = $request->input('longitude', 0);
 
             $query = CauseApplication::distanceFrom($latitude, $longitude)
                 ->with('causeApplicationCategories.causeCategory')
+                ->where('status', 1)
                 ->selectRaw(
-                    'id, slug, name, description, raised_amount, entity_registration_id,
-                 photos, deadline, latitude, video,amount, longitude, cause_application_status_id, is_closed, is_completed, is_utilized',
+                    'id, slug, name, description, short_description, raised_amount, entity_registration_id,
+                 photos, primary_image, deadline, latitude, video, amount, total_amount, longitude,
+                 cause_application_status_id, is_closed, is_completed, is_utilized, status, created_at',
                 );
                 // ->whereDate('deadline', '>=', now())
                 // ->where('is_closed', 0)
@@ -48,12 +51,16 @@ class CauseController extends Controller
                 $query->whereHas('causeApplicationCategories.causeCategory', function ($query) use ($categorySlug) {
                     $query->where('slug', $categorySlug);
                 });
+            } elseif ($categoryId > 0) {
+                $query->whereHas('causeApplicationCategories', function ($query) use ($categoryId) {
+                    $query->where('cause_category_id', $categoryId);
+                });
             }
 
             if ($nearestFirst) {
                 $query->orderBy('distance', 'asc');
             } else {
-                $query->orderBy('deadline', 'asc')->orderBy('created_at', 'desc');
+                $query->orderBy('created_at', 'desc');
             }
 
             $numRows = $query->count();
@@ -77,7 +84,7 @@ class CauseController extends Controller
     function show(Request $request, $slug)
     {
         return handleApiRequest(function () use ($request, $slug) {
-            $cause = CauseApplication::select('id', 'name','video' ,'slug', 'description', 'primary_image', 'raised_amount', 'photos', 'short_description', 'deadline', 'latitude', 'qr_image_url', 'longitude', 'cause_application_status_id', 'amount','entity_registration_id', 'approved_at', 'deadline', 'is_closed', 'is_completed', 'is_utilized')
+            $cause = CauseApplication::select('id', 'name','video' ,'slug', 'description', 'primary_image', 'raised_amount', 'photos', 'short_description', 'deadline', 'latitude', 'qr_image_url', 'longitude', 'cause_application_status_id', 'amount', 'total_amount', 'entity_registration_id', 'approved_at', 'is_closed', 'is_completed', 'is_utilized', 'status')
                 ->withCount('donations')
                 ->with([
                     'causeApplicationCategories:cause_application_id,cause_category_id',
@@ -85,6 +92,7 @@ class CauseController extends Controller
                     'marketingexpenses',
                 ])
                 ->where('slug', $slug)
+                ->where('status', 1)
                 ->first();
 
             if (!$cause) {

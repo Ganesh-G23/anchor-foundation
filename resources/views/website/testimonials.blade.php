@@ -18,13 +18,11 @@ Hear inspiring stories from families, volunteers and supporters whose lives have
 
 </div>
 
-<div class="swiper testimonialSlider">
-
-<div class="swiper-wrapper">
+<div class="row g-4">
 
 @forelse($testimonials as $item)
 @php $rating = min(5, max(0, (int) ($item['rating'] ?? 5))); @endphp
-<div class="swiper-slide">
+<div class="col-lg-4 col-md-6">
 
 <div class="testimonial-card">
 
@@ -66,10 +64,9 @@ Hear inspiring stories from families, volunteers and supporters whose lives have
 
 </div>
 @empty
+<div class="col-12 text-center text-muted py-4">No testimonials available at the moment.</div>
 @endforelse
 
-</div>
-<div class="swiper-pagination"></div>
 </div>
 
 </div>

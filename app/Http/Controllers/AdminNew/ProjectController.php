@@ -103,43 +103,55 @@ class ProjectController extends Controller
                 $project = new Project();
             }
 
-            $thumbnail_images = $request->thumbnail_images;
-            if ($thumbnail_images && is_array($thumbnail_images)) {
-                $imageNames = [];
-                foreach ($thumbnail_images as $image) {
-                    $moveRes = moveImage('uploads/temp', 'uploads/projects', $image);
-                    if (!$moveRes['success']) {
-                        throw new ApiStatusZeroException($moveRes['error']);
+            if ($request->has('thumbnail_images')) {
+                $thumbnail_images = $request->thumbnail_images ?? [];
+                if (is_array($thumbnail_images) && count($thumbnail_images) > 0) {
+                    $imageNames = [];
+                    foreach ($thumbnail_images as $image) {
+                        $moveRes = moveImage('uploads/temp', 'uploads/projects', $image);
+                        if (!$moveRes['success']) {
+                            throw new ApiStatusZeroException($moveRes['error']);
+                        }
+                        $imageNames[] = $image;
                     }
-                    $imageNames[] = $image;
+                    $project->thumbnail_images = $imageNames;
+                } else {
+                    $project->thumbnail_images = [];
                 }
-                $project->thumbnail_images = $imageNames;
             }
 
-            $before_project_images = $request->before_project_images;
-            if ($before_project_images && is_array($before_project_images)) {
-                $imageNames = [];
-                foreach ($before_project_images as $image) {
-                    $moveRes = moveImage('uploads/temp', 'uploads/projects', $image);
-                    if (!$moveRes['success']) {
-                        throw new ApiStatusZeroException($moveRes['error']);
+            if ($request->has('before_project_images')) {
+                $before_project_images = $request->before_project_images ?? [];
+                if (is_array($before_project_images) && count($before_project_images) > 0) {
+                    $imageNames = [];
+                    foreach ($before_project_images as $image) {
+                        $moveRes = moveImage('uploads/temp', 'uploads/projects', $image);
+                        if (!$moveRes['success']) {
+                            throw new ApiStatusZeroException($moveRes['error']);
+                        }
+                        $imageNames[] = $image;
                     }
-                    $imageNames[] = $image;
+                    $project->before_project_images = $imageNames;
+                } else {
+                    $project->before_project_images = [];
                 }
-                $project->before_project_images = $imageNames;
             }
 
-            $after_project_images = $request->after_project_images;
-            if ($after_project_images && is_array($after_project_images)) {
-                $imageNames = [];
-                foreach ($after_project_images as $image) {
-                    $moveRes = moveImage('uploads/temp', 'uploads/projects', $image);
-                    if (!$moveRes['success']) {
-                        throw new ApiStatusZeroException($moveRes['error']);
+            if ($request->has('after_project_images')) {
+                $after_project_images = $request->after_project_images ?? [];
+                if (is_array($after_project_images) && count($after_project_images) > 0) {
+                    $imageNames = [];
+                    foreach ($after_project_images as $image) {
+                        $moveRes = moveImage('uploads/temp', 'uploads/projects', $image);
+                        if (!$moveRes['success']) {
+                            throw new ApiStatusZeroException($moveRes['error']);
+                        }
+                        $imageNames[] = $image;
                     }
-                    $imageNames[] = $image;
+                    $project->after_project_images = $imageNames;
+                } else {
+                    $project->after_project_images = [];
                 }
-                $project->after_project_images = $imageNames;
             }
 
             $primary_image = $request->primary_image;
@@ -151,13 +163,17 @@ class ProjectController extends Controller
                 $project->primary_image = $primary_image;
             }
 
-            $thambnail_image = $request->thambnail_image;
-            if ($thambnail_image) {
-                $moveRes = moveImage('uploads/temp', 'uploads/projects', $thambnail_image);
-                if (!$moveRes['success']) {
-                    throw new ApiStatusZeroException($moveRes['error']);
+            if ($request->has('thambnail_image')) {
+                $thambnail_image = $request->thambnail_image;
+                if ($thambnail_image) {
+                    $moveRes = moveImage('uploads/temp', 'uploads/projects', $thambnail_image);
+                    if (!$moveRes['success']) {
+                        throw new ApiStatusZeroException($moveRes['error']);
+                    }
+                    $project->thambnail_image = $thambnail_image;
+                } else {
+                    $project->thambnail_image = null;
                 }
-                $project->thambnail_image = $thambnail_image;
             }
 
             $project->fill([

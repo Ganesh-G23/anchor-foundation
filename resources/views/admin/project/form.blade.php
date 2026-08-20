@@ -161,9 +161,12 @@
                             <input type="file" class="form-control" id="primary_image_file" accept="image/*">
                             <input type="hidden" name="thambnail_image" id="thambnail_image" value="{{ old('thambnail_image', $d->thambnail_image ?? '') }}">
                             <div id="primary-image-preview" class="mt-2">
-                                @if (!empty($primaryPreview))
-                                    <img src="{{ $primaryPreview }}" alt="Primary image" style="max-height:120px;" class="rounded border">
-                                @endif
+                                @include('admin.partials.media-preview-item', [
+                                    'previewUrl' => $primaryPreview ?? '',
+                                    'hiddenTarget' => '#thambnail_image',
+                                    'previewTarget' => '#primary-image-preview',
+                                    'type' => 'image',
+                                ])
                             </div>
                             <span class="ajax-error"></span>
                         </div>
@@ -228,6 +231,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 <script src="{{ asset('admin_theme/assets/vendor/libs/quill/quill.js') }}"></script>
 <script>
     (function() {
@@ -291,10 +295,9 @@
             if (!file) return;
             uploadFile(file, function(item) {
                 $('#thambnail_image').val(item.fileName);
-                $('#primary-image-preview').html(
-                    $('<img>').attr('src', tempBaseUrl + '/' + item.fileName).css({ maxHeight: '120px' }).addClass('rounded border')
-                );
+                renderMediaImagePreview('#primary-image-preview', '#thambnail_image', tempBaseUrl + '/' + item.fileName, 'Primary image');
             });
+            this.value = '';
         });
 
         $('#before_images_files').on('change', function() {
@@ -315,10 +318,6 @@
                 });
             });
             this.value = '';
-        });
-
-        $(document).on('click', '.remove-gallery-item', function() {
-            $(this).closest('.gallery-item').remove();
         });
 
         $(function() {

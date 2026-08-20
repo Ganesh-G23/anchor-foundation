@@ -23,6 +23,7 @@ class HomeController extends BaseWebsiteController
         }
 
         $events = website_get_list($data['events'] ?? []);
+        $initiatives = website_get_list($data['initiatives'] ?? []);
 
         return view('website.home', [
             'pageTitle' => 'Home',
@@ -32,9 +33,8 @@ class HomeController extends BaseWebsiteController
             'mobileBanners' => $mobileBanners,
             'testimonials' => website_get_list($data['testimonials'] ?? []),
             'partners' => website_get_list($data['partners'] ?? []),
-            'events' => $events,
             'featuredEvent' => $events[0] ?? [],
-            'sideEvent' => $events[1] ?? ($events[0] ?? []),
+            'initiatives' => $initiatives,
         ]);
     }
 }

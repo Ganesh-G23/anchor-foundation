@@ -2,7 +2,9 @@
 
 @section('content')
 @php
-    $homeInitiatives = $websiteSettings['home_slider_initiatives'] ?? [];
+    $homeInitiatives = !empty($initiatives) ? $initiatives : ($websiteSettings['home_slider_initiatives'] ?? []);
+    $featuredInitiative = $homeInitiatives[0] ?? [];
+    $secondInitiative = $homeInitiatives[1] ?? [];
     $galleryImage = data_get($homeInitiatives, '0.image_path') ?: ($featuredEvent['thumbnail_image_path'] ?? null);
     $banners = count($desktopBanners) ? $desktopBanners : $mobileBanners;
 @endphp
@@ -86,14 +88,14 @@
       <!-- Right Side -->
       <div class="col-lg-5">
         <div class="row g-4">
-          <div class="col-12"> <a href="{{ !empty($sideEvent['slug']) ? route('website.event-details', $sideEvent['slug']) : route('website.current-initiatives') }}" class="creative-card side-card"> <img src="{{ website_pick_image($sideEvent['thumbnail_image_path'] ?? null, asset('images/volunteers.jpg')) }}" alt="">
+          <div class="col-12"> <a href="{{ !empty($featuredInitiative['slug']) ? route('website.initiative-details', $featuredInitiative['slug']) : route('website.current-initiatives') }}" class="creative-card side-card"> <img src="{{ website_pick_image($featuredInitiative['image_path'] ?? null, asset('images/volunteers.jpg')) }}" alt="">
             <div class="side-content"> <span class="badge bg-success "> Initiative </span>
-              <h5> {{ $sideEvent['title'] ?? 'Our volunteers play a vital role in every project.' }} </h5>
+              <h5> {{ $featuredInitiative['title'] ?? 'Our volunteers play a vital role in every project.' }} </h5>
             </div>
             </a> </div>
-          <div class="col-12"> <a href="{{ route('website.events') }}" class="creative-card side-card"> <img src="{{ asset('images/donation.jpg') }}" alt="">
-            <div class="side-content"> <span class="badge bg-success "> Blog </span>
-              <h5> {{ $events[2]['title'] ?? 'Where does it come from?' }} </h5>
+          <div class="col-12"> <a href="{{ !empty($secondInitiative['slug']) ? route('website.initiative-details', $secondInitiative['slug']) : route('website.current-initiatives') }}" class="creative-card side-card"> <img src="{{ website_pick_image($secondInitiative['image_path'] ?? null, asset('images/volunteers.jpg')) }}" alt="">
+            <div class="side-content"> <span class="badge bg-success "> Initiative </span>
+              <h5> {{ $secondInitiative['title'] ?? 'Explore our latest community initiatives.' }} </h5>
             </div>
             </a> </div>
         </div>

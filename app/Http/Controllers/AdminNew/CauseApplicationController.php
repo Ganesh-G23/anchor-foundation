@@ -343,7 +343,7 @@ class CauseApplicationController extends Controller
     function causeApplicationSave(Request $request)
     {
         return handleApiRequest(function () use ($request) {
-            $validation = Validator::make($request->all(), [
+            $request->validate([
                 'name' => 'required|string',
                 'description' => 'required|string',
                 'short_description' => 'required|string',
@@ -357,9 +357,6 @@ class CauseApplicationController extends Controller
                 'primary_image' => 'required|string',
             ]);
 
-            if ($validation->fails()) {
-                throw new ApiStatusZeroException(implode(', ', Arr::flatten($validation->errors()->toArray())));
-            }
             if($request->id){
                 $causeApplication = CauseApplication::find($request->id);
                 if (!$causeApplication) {
@@ -381,12 +378,14 @@ class CauseApplicationController extends Controller
                 $causeApplication->status = $request->status;
             }
 
-            if ($request->video) {
+            if ($request->filled('video')) {
                 $moveRes = moveImage('uploads/temp', 'uploads/cause_applications/videos', $request->video);
                 if (!$moveRes['success']) {
                     throw new ApiStatusZeroException($moveRes['error']);
                 }
                 $causeApplication->video = $request->video;
+            } else {
+                $causeApplication->video = null;
             }
 
             if ($request->primary_image) {

@@ -105,9 +105,12 @@
                         <input type="hidden" name="primary_image" id="primary_image" value="{{ old('primary_image', $d->primary_image ?? '') }}">
                         <small class="text-muted d-block mt-1">Image must be 1200 x 901 pixels</small>
                         <div id="primary-image-preview" class="mt-2">
-                            @if (!empty($primaryPreview))
-                                <img src="{{ $primaryPreview }}" alt="Primary image" style="max-height:120px;" class="rounded border">
-                            @endif
+                            @include('admin.partials.media-preview-item', [
+                                'previewUrl' => $primaryPreview ?? '',
+                                'hiddenTarget' => '#primary_image',
+                                'previewTarget' => '#primary-image-preview',
+                                'type' => 'image',
+                            ])
                         </div>
                         <span class="ajax-error"></span>
                     </div>
@@ -128,7 +131,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        <span class="ajax-error"></span>
+                        <span class="ajax-error" data-field="photos"></span>
                     </div>
                 </div>
             </div>
@@ -145,9 +148,13 @@
                         <input type="file" class="form-control" id="video_file" accept="video/*">
                         <input type="hidden" name="video" id="video" value="{{ old('video', $d->video ?? '') }}">
                         <div id="video-preview" class="mt-2">
-                            @if (!empty($videoPreview))
-                                <a href="{{ $videoPreview }}" target="_blank" class="btn btn-sm btn-label-primary">View current video</a>
-                            @endif
+                            @include('admin.partials.media-preview-item', [
+                                'previewUrl' => $videoPreview ?? '',
+                                'hiddenTarget' => '#video',
+                                'previewTarget' => '#video-preview',
+                                'type' => 'link',
+                                'label' => 'View current video',
+                            ])
                         </div>
                         <span class="ajax-error"></span>
                     </div>
@@ -176,7 +183,7 @@
                                 <option value="" disabled>No cause categories found</option>
                             @endforelse
                         </select>
-                        <span class="ajax-error"></span>
+                        <span class="ajax-error" data-field="category_ids"></span>
                     </div>
 
                     <div class="col-md-6 ajax-field">
@@ -211,6 +218,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 <script src="{{ asset('admin_theme/assets/vendor/libs/quill/quill.js') }}"></script>
 <script>
     (function() {
@@ -260,9 +268,7 @@
             if (!file) return;
             uploadFile(file, function(item) {
                 $('#primary_image').val(item.fileName);
-                $('#primary-image-preview').html(
-                    $('<img>').attr('src', tempBaseUrl + '/' + item.fileName).css({ maxHeight: '120px' }).addClass('rounded border')
-                );
+                renderMediaImagePreview('#primary-image-preview', '#primary_image', tempBaseUrl + '/' + item.fileName, 'Primary image');
             });
         });
 
@@ -282,19 +288,12 @@
             this.value = '';
         });
 
-        $(document).on('click', '.remove-gallery-item', function() {
-            $(this).closest('.gallery-item').remove();
-        });
-
         $('#video_file').on('change', function() {
             const file = this.files[0];
             if (!file) return;
             uploadFile(file, function(item) {
                 $('#video').val(item.fileName);
-                $('#video-preview').html(
-                    $('<a>').attr('href', tempBaseUrl + '/' + item.fileName).attr('target', '_blank')
-                        .addClass('btn btn-sm btn-label-primary').text('Preview uploaded video')
-                );
+                renderMediaLinkPreview('#video-preview', '#video', tempBaseUrl + '/' + item.fileName, 'Preview uploaded video');
             });
         });
 

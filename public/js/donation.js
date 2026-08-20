@@ -129,6 +129,7 @@
     async function handleDonate() {
       if (!form || !donateBtn) return;
       var donationId = modal.getAttribute("data-donation-id");
+      var donationTypeId = Number(modal.getAttribute("data-donation-type-id") || 2);
       var initiateUrl = modal.getAttribute("data-initiate-url");
       var verifyRazorpayUrl = modal.getAttribute("data-verify-razorpay-url");
       var verifyCashfreeUrl = modal.getAttribute("data-verify-cashfree-url");
@@ -155,7 +156,7 @@
 
       try {
         var res = await postJson(initiateUrl, {
-          donation_type_id: 2,
+          donation_type_id: donationTypeId,
           donation_id: donationId,
           donor_name: donorName,
           donor_email: donorEmail,

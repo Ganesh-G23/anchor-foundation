@@ -213,6 +213,7 @@ Route::prefix('impact')->group(function () {
     Route::get('/overview', [ImpactController::class, 'impactCount']);
     Route::get('/list', [ImpactController::class, 'impactList']);
     Route::get('/project-list', [ImpactController::class, 'impactProjectsList']);
+    Route::get('/detail/{id}', [ImpactController::class, 'publicDetail']);
     Route::get('/', [ImpactController::class, 'impactShow']);
     Route::get('/{id}', [ImpactController::class, 'show']);
 });

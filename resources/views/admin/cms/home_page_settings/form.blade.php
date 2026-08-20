@@ -21,6 +21,35 @@
 
         <div class="row g-4">
             <div class="col-lg-8">
+            <div class="card mb-4">
+                    <div class="card-header"><h5 class="mb-0">Our Impact Visibility</h5></div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-3">
+                            Control whether the <strong>Our Impact</strong> link appears in the footer Explore section.
+                        </p>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="navbar_impact_enabled"
+                                name="navbar_impact_enabled" value="1"
+                                @checked((int) ($d->navbar_impact_enabled ?? 0) === 1)>
+                            <label class="form-check-label" for="navbar_impact_enabled">Show Our Impact in footer Explore</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header"><h5 class="mb-0">Causes Visibility</h5></div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-3">
+                            Control whether the <strong>Causes</strong> link appears in the footer Explore section.
+                        </p>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="navbar_cause_enabled"
+                                name="navbar_cause_enabled" value="1"
+                                @checked((int) ($d->navbar_cause_enabled ?? 0) === 1)>
+                            <label class="form-check-label" for="navbar_cause_enabled">Show Causes in footer Explore</label>
+                        </div>
+                    </div>
+                </div>
                 <div class="card mb-4">
                     <div class="card-header"><h5 class="mb-0">Home Slider Initiatives</h5></div>
                     <div class="card-body">

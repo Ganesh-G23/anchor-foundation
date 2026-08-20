@@ -1,6 +1,8 @@
 @php
     $settings = $websiteSettings ?? [];
     $contact = $contactDetails ?? [];
+    $impactEnabled = (int) ($settings['navbar_impact_enabled'] ?? 0) === 1;
+    $causeEnabled = (int) ($settings['navbar_cause_enabled'] ?? 0) === 1;
     $email = $contact['email'] ?? $settings['email'] ?? 'anchorfoundation@gmail.com';
     $phone = $contact['mobile'] ?? $contact['phone'] ?? $settings['mobile'] ?? '091 1234567890';
     $mapsUrl = '';
@@ -41,6 +43,14 @@ education, healthcare, social welfare and community development.
 <li><a href="{{ route('website.members') }}">Executive Members</a></li>
 
 <li><a href="{{ route('website.partners') }}">Partners</a></li>
+
+@if($impactEnabled)
+<li><a href="{{ route('website.impact') }}">Our Impact</a></li>
+@endif
+
+@if($causeEnabled)
+<li><a href="{{ route('website.causes') }}">Causes</a></li>
+@endif
 
 <li><a href="{{ route('website.contact') }}">Contact</a></li>
 

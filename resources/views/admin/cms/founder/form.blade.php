@@ -56,23 +56,18 @@
                                 <input type="file" class="form-control" id="image_file" accept="image/*">
                                 <input type="hidden" name="image" id="image" value="{{ old('image', $d->image ?? '') }}">
                                 <div id="image-preview" class="mt-2">
-                                    @if (!empty($imagePreview))
-                                        <img src="{{ $imagePreview }}" alt="Founder" style="max-height:120px;" class="rounded border">
-                                    @endif
+                                    @include('admin.partials.media-preview-item', [
+                                        'previewUrl' => $imagePreview ?? '',
+                                        'hiddenTarget' => '#image',
+                                        'previewTarget' => '#image-preview',
+                                        'type' => 'image',
+                                    ])
                                 </div>
                                 <span class="ajax-error"></span>
                             </div>
-                            <div class="col-md-6 ajax-field">
+                            <div class="col-12 ajax-field">
                                 <label class="form-label">Designation</label>
                                 <input type="text" class="form-control" name="designation" value="{{ old('designation', $d->designation ?? '') }}">
-                                <span class="ajax-error"></span>
-                            </div>
-                            <div class="col-md-6 ajax-field">
-                                <label class="form-label">Status</label>
-                                <select class="form-select" name="status">
-                                    <option value="1" @selected(old('status', (string) ($d->status ?? '1')) === '1')>Active</option>
-                                    <option value="0" @selected(old('status', (string) ($d->status ?? '1')) === '0')>Inactive</option>
-                                </select>
                                 <span class="ajax-error"></span>
                             </div>
                         </div>
@@ -101,6 +96,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 <script src="{{ asset('admin_theme/assets/vendor/libs/quill/quill.js') }}"></script>
 @include('admin.partials.ajax-form-script')
 <script>
@@ -136,7 +132,7 @@
                     if (res.status == 1 && res.data && res.data.length) {
                         const fileName = res.data[0].fileName;
                         $('#image').val(fileName);
-                        $('#image-preview').html($('<img>').attr('src', tempBaseUrl + '/' + fileName).css({ maxHeight: '120px' }).addClass('rounded border'));
+                        renderMediaImagePreview('#image-preview', '#image', tempBaseUrl + '/' + fileName, 'Founder');
                     }
                 }
             });

@@ -51,9 +51,13 @@
                             @php
                                 $memberImagePreview = $details->image_path ?? (!empty($details->image) ? asset('storage/uploads/members/' . $details->image) : '');
                             @endphp
-                            @if (!empty($memberImagePreview))
-                                <img src="{{ $memberImagePreview }}" alt="Member" style="max-height:80px;" class="rounded border">
-                            @endif
+                            @include('admin.partials.media-preview-item', [
+                                'previewUrl' => $memberImagePreview ?? '',
+                                'hiddenTarget' => '#image',
+                                'previewTarget' => '#image-preview',
+                                'type' => 'image',
+                                'imgStyle' => 'max-height:80px;',
+                            ])
                         </div>
                         <span class="ajax-error"></span>
                     </div>
@@ -80,6 +84,7 @@
 </div>
 @endsection
 @section('scripts')
+@include('admin.partials.media-remove-script')
 @include('admin.partials.ajax-form-script')
 <script>
     const uploadUrl = @json($uploadUrl);
@@ -97,7 +102,7 @@
                 if (res.status == 1 && res.data && res.data.length) {
                     const fileName = res.data[0].fileName;
                     $('#image').val(fileName);
-                    $('#image-preview').html($('<img>').attr('src', tempBaseUrl + '/' + fileName).css({maxHeight:'80px'}).addClass('rounded border'));
+                    renderMediaImagePreview('#image-preview', '#image', tempBaseUrl + '/' + fileName, 'Member', 'max-height:80px;');
                 }
             }
         });

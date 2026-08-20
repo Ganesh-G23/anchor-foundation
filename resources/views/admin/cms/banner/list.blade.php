@@ -7,7 +7,12 @@
 @endphp
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <h4 class="mb-0">Banners</h4>
+        <div>
+            <h4 class="mb-1">Banners</h4>
+            @if (count($rows))
+                <small class="text-muted">Drag rows to set homepage banner order. The first banner appears first on the site.</small>
+            @endif
+        </div>
         <a href="{{ url('admin/cms/banner/add') }}" class="btn btn-primary btn-sm">
             <i class="icon-base ti tabler-plus me-1"></i> Add
         </a>
@@ -20,14 +25,15 @@
                 <table class="table table-bordered table-hover">
                     <thead>
                         <tr>
-                            <th>#</th>
+                            <th style="width:40px;"></th>
+                            <th style="width:60px;">#</th>
                             <th>Banner Type</th>
                             <th>Image</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="banner-sortable">
                         @forelse ($rows as $index => $row)
                             @php
                                 $row = (array) $row;
@@ -39,8 +45,11 @@
                                     $bannerType = (array) $bannerType;
                                 }
                             @endphp
-                            <tr>
-                                <td>{{ $index + 1 }}</td>
+                            <tr data-id="{{ $row['id'] ?? '' }}">
+                                <td class="text-center banner-drag-handle" style="cursor:grab;">
+                                    <i class="icon-base ti tabler-grip-vertical text-muted"></i>
+                                </td>
+                                <td class="banner-row-number">{{ $index + 1 }}</td>
                                 <td>{{ $bannerType['name'] ?? '—' }}</td>
                                 <td>
                                     @if (!empty($row['file_path']))
@@ -72,7 +81,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="text-center text-muted py-4">No data found</td></tr>
+                            <tr><td colspan="6" class="text-center text-muted py-4">No data found</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -84,4 +93,54 @@
 
 @section('scripts')
 @include('admin.partials.delete-script')
+@if (count($rows))
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script>
+    (function() {
+        const sequenceUrl = @json(url('admin/cms/banner/sequence'));
+        const tbody = document.getElementById('banner-sortable');
+
+        function updateRowNumbers() {
+            $('#banner-sortable tr[data-id]').each(function(index) {
+                $(this).find('.banner-row-number').text(index + 1);
+            });
+        }
+
+        function saveBannerOrder() {
+            const order = [];
+            $('#banner-sortable tr[data-id]').each(function() {
+                const id = parseInt($(this).data('id'), 10);
+                if (id > 0) {
+                    order.push(id);
+                }
+            });
+
+            $.post(sequenceUrl, { order: order }, function(res) {
+                if (res.status == 1) {
+                    $('.ajax-msg').html('<div class="alert alert-success py-2 mb-0" role="alert">' + (res.msg || 'Banner order updated.') + '</div>');
+                    setTimeout(function() {
+                        $('.ajax-msg').fadeOut(250, function() {
+                            $(this).html('').show();
+                        });
+                    }, 1500);
+                    return;
+                }
+
+                processAjaxResponse(res, 1500, null, 'no');
+            }, 'json').fail(function() {
+                $('.ajax-msg').html('<div class="alert alert-danger py-2 mb-0" role="alert"><span>Failed to update banner order.</span></div>');
+            });
+        }
+
+        Sortable.create(tbody, {
+            handle: '.banner-drag-handle',
+            animation: 150,
+            onEnd: function() {
+                updateRowNumbers();
+                saveBannerOrder();
+            }
+        });
+    })();
+</script>
+@endif
 @endsection

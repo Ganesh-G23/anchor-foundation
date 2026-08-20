@@ -34,9 +34,13 @@
                                 <input type="file" class="form-control" id="logo_file" accept="image/*">
                                 <input type="hidden" name="logo" id="logo" value="{{ old('logo', $d->logo ?? '') }}">
                                 <div id="logo-preview" class="mt-2">
-                                    @if (!empty($logoPreview))
-                                        <img src="{{ $logoPreview }}" alt="Partner logo" style="max-height:80px;" class="rounded border">
-                                    @endif
+                                    @include('admin.partials.media-preview-item', [
+                                        'previewUrl' => $logoPreview ?? '',
+                                        'hiddenTarget' => '#logo',
+                                        'previewTarget' => '#logo-preview',
+                                        'type' => 'image',
+                                        'imgStyle' => 'max-height:80px;',
+                                    ])
                                 </div>
                                 <span class="ajax-error"></span>
                             </div>
@@ -69,6 +73,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 @include('admin.partials.ajax-form-script')
 <script>
     (function() {
@@ -88,7 +93,7 @@
                     if (res.status == 1 && res.data && res.data.length) {
                         const fileName = res.data[0].fileName;
                         $('#logo').val(fileName);
-                        $('#logo-preview').html($('<img>').attr('src', tempBaseUrl + '/' + fileName).css({ maxHeight: '80px' }).addClass('rounded border'));
+                        renderMediaImagePreview('#logo-preview', '#logo', tempBaseUrl + '/' + fileName, 'Partner logo', 'max-height:80px;');
                     }
                 }
             });

@@ -59,6 +59,15 @@ class BannerController extends AdminFrontendController
         );
     }
 
+    public function sequence(Request $request)
+    {
+        return $this->jsonFromApi(
+            $this->api->post('/banner/sequence', ['order' => $request->input('order', [])]),
+            null,
+            'Banner order updated successfully.'
+        );
+    }
+
     protected function bannerTypes(): array
     {
         $apiResponse = $this->api->get('/common/banner-types');

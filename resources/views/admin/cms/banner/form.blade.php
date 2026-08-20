@@ -49,9 +49,12 @@
                                 <input type="hidden" name="file" id="file" value="{{ old('file', $d->file ?? '') }}">
                                 <small class="text-muted d-block mt-1">Image must be 1350 X 600 pixels</small>
                                 <div id="file-preview" class="mt-2">
-                                    @if (!empty($filePreview))
-                                        <img src="{{ $filePreview }}" alt="Banner" style="max-height:120px;" class="rounded border">
-                                    @endif
+                                    @include('admin.partials.media-preview-item', [
+                                        'previewUrl' => $filePreview ?? '',
+                                        'hiddenTarget' => '#file',
+                                        'previewTarget' => '#file-preview',
+                                        'type' => 'image',
+                                    ])
                                 </div>
                                 <span class="ajax-error"></span>
                             </div>
@@ -79,6 +82,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 @include('admin.partials.ajax-form-script')
 <script>
     (function() {
@@ -100,9 +104,9 @@
                         const filePath = res.data[0].path || (tempBaseUrl + '/' + fileName);
                         $('#file').val(fileName);
                         if (file.type.startsWith('video/')) {
-                            $('#file-preview').html($('<a>').attr('href', filePath).attr('target', '_blank').addClass('btn btn-sm btn-label-primary').text('View uploaded video'));
+                            renderMediaLinkPreview('#file-preview', '#file', filePath, 'View uploaded video');
                         } else {
-                            $('#file-preview').html($('<img>').attr('src', filePath).css({ maxHeight: '120px' }).addClass('rounded border'));
+                            renderMediaImagePreview('#file-preview', '#file', filePath, 'Banner');
                         }
                     }
                 }

@@ -104,9 +104,13 @@
                                 <input type="hidden" name="primary_image" id="primary_image" value="{{ old('primary_image', $d->primary_image ?? '') }}">
                                 <small class="text-muted d-block mt-1">Image must be 1200 x 902 pixels and under 1 MB</small>
                                 <div id="primary-image-preview" class="mt-2">
-                                    @if (!empty($primaryPreview))
-                                        <img src="{{ $primaryPreview }}" alt="Primary image" style="max-height:100px;" class="rounded border">
-                                    @endif
+                                    @include('admin.partials.media-preview-item', [
+                                        'previewUrl' => $primaryPreview ?? '',
+                                        'hiddenTarget' => '#primary_image',
+                                        'previewTarget' => '#primary-image-preview',
+                                        'type' => 'image',
+                                        'imgStyle' => 'max-height:100px;',
+                                    ])
                                 </div>
                                 <span class="ajax-error"></span>
                             </div>
@@ -164,9 +168,13 @@
                             <input type="file" class="form-control" id="thankyou_video_file" accept="video/*">
                             <input type="hidden" name="thankyou_video" id="thankyou_video" value="{{ old('thankyou_video', $d->thankyou_video ?? '') }}">
                             <div id="thankyou-video-preview" class="mt-2">
-                                @if (!empty($thankyouPreview))
-                                    <a href="{{ $thankyouPreview }}" target="_blank" class="btn btn-sm btn-label-primary">Preview video</a>
-                                @endif
+                                @include('admin.partials.media-preview-item', [
+                                    'previewUrl' => $thankyouPreview ?? '',
+                                    'hiddenTarget' => '#thankyou_video',
+                                    'previewTarget' => '#thankyou-video-preview',
+                                    'type' => 'link',
+                                    'label' => 'Preview video',
+                                ])
                             </div>
                             <span class="ajax-error"></span>
                         </div>
@@ -176,9 +184,13 @@
                             <input type="file" class="form-control" id="feedback_video_file" accept="video/*">
                             <input type="hidden" name="feedback_video" id="feedback_video" value="{{ old('feedback_video', $d->feedback_video ?? '') }}">
                             <div id="feedback-video-preview" class="mt-2">
-                                @if (!empty($feedbackPreview))
-                                    <a href="{{ $feedbackPreview }}" target="_blank" class="btn btn-sm btn-label-primary">Preview video</a>
-                                @endif
+                                @include('admin.partials.media-preview-item', [
+                                    'previewUrl' => $feedbackPreview ?? '',
+                                    'hiddenTarget' => '#feedback_video',
+                                    'previewTarget' => '#feedback-video-preview',
+                                    'type' => 'link',
+                                    'label' => 'Preview video',
+                                ])
                             </div>
                             <span class="ajax-error"></span>
                         </div>
@@ -196,6 +208,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 <script src="{{ asset('admin_theme/assets/vendor/libs/quill/quill.js') }}"></script>
 <script>
     (function() {
@@ -249,9 +262,7 @@
             if (!file) return;
             uploadFile(file, function(item) {
                 $('#primary_image').val(item.fileName);
-                $('#primary-image-preview').html(
-                    $('<img>').attr('src', tempBaseUrl + '/' + item.fileName).css({ maxHeight: '100px' }).addClass('rounded border')
-                );
+                renderMediaImagePreview('#primary-image-preview', '#primary_image', tempBaseUrl + '/' + item.fileName, 'Primary image', 'max-height:100px;');
             });
         });
 
@@ -278,10 +289,7 @@
             if (!file) return;
             uploadFile(file, function(item) {
                 $('#thankyou_video').val(item.fileName);
-                $('#thankyou-video-preview').html(
-                    $('<a>').attr('href', tempBaseUrl + '/' + item.fileName).attr('target', '_blank')
-                        .addClass('btn btn-sm btn-label-primary').text('Preview uploaded video')
-                );
+                renderMediaLinkPreview('#thankyou-video-preview', '#thankyou_video', tempBaseUrl + '/' + item.fileName, 'Preview uploaded video');
             });
         });
 
@@ -290,15 +298,8 @@
             if (!file) return;
             uploadFile(file, function(item) {
                 $('#feedback_video').val(item.fileName);
-                $('#feedback-video-preview').html(
-                    $('<a>').attr('href', tempBaseUrl + '/' + item.fileName).attr('target', '_blank')
-                        .addClass('btn btn-sm btn-label-primary').text('Preview uploaded video')
-                );
+                renderMediaLinkPreview('#feedback-video-preview', '#feedback_video', tempBaseUrl + '/' + item.fileName, 'Preview uploaded video');
             });
-        });
-
-        $(document).on('click', '.remove-gallery-item', function() {
-            $(this).closest('.gallery-item').remove();
         });
 
         $(document).off('submit', '#ajax-form').on('submit', '#ajax-form', function(e) {

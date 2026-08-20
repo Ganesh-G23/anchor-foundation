@@ -73,21 +73,28 @@
                                 <input type="hidden" name="image" id="image" value="{{ old('image', $d->image ?? '') }}">
                                 <small class="text-muted d-block mt-1">Image must be 1200 x 800 pixels and under 1 MB in size</small>
                                 <div id="image-preview" class="mt-2">
-                                    @if (!empty($imagePreview))
-                                        <img src="{{ $imagePreview }}" alt="Download image" style="max-height:120px;" class="rounded border">
-                                    @endif
+                                    @include('admin.partials.media-preview-item', [
+                                        'previewUrl' => $imagePreview ?? '',
+                                        'hiddenTarget' => '#image',
+                                        'previewTarget' => '#image-preview',
+                                        'type' => 'image',
+                                    ])
                                 </div>
                                 <span class="ajax-error"></span>
                             </div>
 
                             <div class="col-md-6 ajax-field">
-                                <label class="form-label">File</label>
+                                <label class="form-label">File <span class="text-danger">*</span></label>
                                 <input type="file" class="form-control" id="download_file" accept=".pdf,.doc,.docx,application/pdf">
                                 <input type="hidden" name="file" id="file" value="{{ old('file', $d->file ?? '') }}">
                                 <div id="file-preview" class="mt-2">
-                                    @if (!empty($filePreview))
-                                        <a href="{{ $filePreview }}" target="_blank" class="btn btn-sm btn-label-primary">View current file</a>
-                                    @endif
+                                    @include('admin.partials.media-preview-item', [
+                                        'previewUrl' => $filePreview ?? '',
+                                        'hiddenTarget' => '#file',
+                                        'previewTarget' => '#file-preview',
+                                        'type' => 'link',
+                                        'label' => 'View current file',
+                                    ])
                                 </div>
                                 <span class="ajax-error"></span>
                             </div>
@@ -103,6 +110,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.partials.media-remove-script')
 <script>
     (function() {
         const uploadUrl = @json($uploadUrl);
@@ -140,9 +148,7 @@
             if (!file) return;
             uploadFile(file, function(item) {
                 $('#image').val(item.fileName);
-                $('#image-preview').html(
-                    $('<img>').attr('src', tempBaseUrl + '/' + item.fileName).css({ maxHeight: '120px' }).addClass('rounded border')
-                );
+                renderMediaImagePreview('#image-preview', '#image', tempBaseUrl + '/' + item.fileName, 'Download image');
             });
         });
 
@@ -151,10 +157,7 @@
             if (!file) return;
             uploadFile(file, function(item) {
                 $('#file').val(item.fileName);
-                $('#file-preview').html(
-                    $('<a>').attr('href', tempBaseUrl + '/' + item.fileName).attr('target', '_blank')
-                        .addClass('btn btn-sm btn-label-primary').text('Preview uploaded file')
-                );
+                renderMediaLinkPreview('#file-preview', '#file', tempBaseUrl + '/' + item.fileName, 'Preview uploaded file');
             });
         });
 

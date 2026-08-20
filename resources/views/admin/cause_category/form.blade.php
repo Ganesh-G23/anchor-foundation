@@ -6,6 +6,10 @@
     $tempBaseUrl = asset('storage/uploads/temp');
     $iconPreview = $d->icon_path ?? (!empty($d->icon) ? asset('storage/uploads/cause_categories/' . $d->icon) : '');
 @endphp
+
+<link rel="stylesheet" href="{{ asset('admin_theme/assets/vendor/libs/quill/editor.css') }}">
+<link rel="stylesheet" href="{{ asset('admin_theme/assets/vendor/libs/quill/typography.css') }}">
+
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <h4 class="mb-0">Cause Category</h4>
@@ -68,7 +72,8 @@
 
                             <div class="col-12 ajax-field">
                                 <label class="form-label">Description (Max 100 characters)</label>
-                                <textarea class="form-control" name="description" rows="4" maxlength="100">{{ old('description', $d->description ?? '') }}</textarea>
+                                <div id="description-editor" class="border rounded">{!! old('description', $d->description ?? '') !!}</div>
+                                <input type="hidden" name="description" id="description" value="{{ old('description', $d->description ?? '') }}">
                                 <small class="text-muted"><span id="description-count">{{ strlen(strip_tags(old('description', $d->description ?? ''))) }}</span>/100 characters</small>
                                 <span class="ajax-error"></span>
                             </div>
@@ -121,20 +126,29 @@
 @endsection
 
 @section('scripts')
+<script src="{{ asset('admin_theme/assets/vendor/libs/quill/quill.js') }}"></script>
 @include('admin.partials.ajax-form-script')
 <script>
     (function() {
         const uploadUrl = @json($uploadUrl);
         const csrfToken = $('meta[name="csrf-token"]').attr('content');
         const tempBaseUrl = @json($tempBaseUrl);
+        const quill = new Quill('#description-editor', {
+            theme: 'snow',
+            placeholder: 'Type or paste your content here...'
+        });
 
         function updateCounter($field, counterId) {
             $('#' + counterId).text(($field.val() || '').length);
         }
 
-        $('textarea[name="description"]').on('input', function() {
-            updateCounter($(this), 'description-count');
-        });
+        function updateDescriptionCounter() {
+            const plainText = (quill.getText() || '').replace(/\n$/, '');
+            $('#description-count').text(plainText.length);
+        }
+
+        quill.on('text-change', updateDescriptionCounter);
+        updateDescriptionCounter();
 
         $('.seo-counter-field').on('input', function() {
             updateCounter($(this), $(this).data('counter'));
@@ -174,6 +188,7 @@
         $(document).off('submit', '#ajax-form').on('submit', '#ajax-form', function(e) {
             e.preventDefault();
             clearAjaxErrors();
+            $('#description').val(quill.root.innerHTML);
             submitBtn.disabled = true;
             submitBtn.textContent = 'Please wait...';
 

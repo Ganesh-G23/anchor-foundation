@@ -40,7 +40,7 @@ class ContactUsController extends Controller
     {
         return handleApiRequest(function () use ($request) {
             $search = $data['search'] = $request->search ?? '';
-            $listQuery = ContactEnquiry::orderBy('created_at');
+            $listQuery = ContactEnquiry::orderBy('created_at', 'desc');
             if (trim($search) !== '') {
                 $listQuery->where(function ($query) use ($search) {
                     $query
